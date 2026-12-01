@@ -5,7 +5,7 @@
 #
 # usage: tools/build-mips.sh HOST_DIR [CARGO_ARGS...]
 #   HOST_DIR: Buildroot's output/host (mipsel-buildroot-linux-gnu-gcc and
-#   the sysroot with zlib and libjpeg), e.g. ~/.cache/kiln-edge/host.
+#   the sysroot with glibc, zlib and libjpeg 9) of a Kiln OS build.
 #   Output: target/mipsel-kiln-linux-gnu/release/kiln-metadata
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)

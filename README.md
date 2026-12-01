@@ -57,8 +57,131 @@ code and every file written were compared byte for byte:
 - `cargo test` checks the regex engine against 60,695 results of Python's
   `re` over all 125 patterns metadata.py uses.
 
-The test harness that runs the printer's Python under qemu needs files
-from a Kiln OS image and is not part of this tree.
+The same checks run on x86-64 against a stock CPython 3.14.5 built with
+the image's zlib, libjpeg and Pillow versions (below); on both corpora
+that reference gives the same results as the printer image's Python
+(208 of 208 and 52 of 52 cases equal). The x86-64 build of
+kiln-metadata, linked against the same zlib and libjpeg versions, gives
+the same counts as the MIPS build (197/11/0 and 48/4/0).
+
+Other measurements (median per file over 23 files, 3 runs each; qemu
+numbers show the ratio, not printer timing):
+
+| | peak RSS | CPU |
+|---|---|---|
+| metadata.py, Python 3.14.10 + Pillow 13, x86-64 | 30.7 MiB | 89 ms |
+| kiln-metadata, x86-64 | 7.0 MiB | 27 ms |
+| metadata.py, printer image's Python, qemu-mipsel | 50.3 MiB (start-up 26.4) | 1234 ms |
+| kiln-metadata MIPS, qemu-mipsel | 12.7 MiB (start-up 8.4) | 318 ms |
+
+For a 126 MiB plate in a 14 MiB `.gcode.3mf` on x86-64, `kiln_3mf.py`
+as its own process peaks at 22-23 MiB (10.2 MiB of it Python's start)
+and `kiln-metadata 3mf` at 3.2-3.7 MiB, with about the same CPU time for
+the extraction (205 and 210 ms). On the printer `kiln_3mf.py` runs inside
+Moonraker's process, so the difference there is mostly that the work
+leaves Moonraker's process.
+
+With the patches' fallback (metadata.py after any non-zero exit), 206 of
+the 208 cases are equal; the other 2 are `-h` and `--he`, whose usage
+line names the program `kiln-metadata`. The 3MF corpus with the fallback:
+52 of 52 equal.
+
+## Checking it yourself
+
+Everything below runs from the top of this tree. `tools/setup-oracle.sh`
+fetches what the tree does not carry, each piece pinned by a git commit or
+a sha256:
+
+- Moonraker at commit b559b9a81 (https://github.com/Arksine/moonraker)
+  with Kiln OS's Moonraker patches 0001-0011, fetched from
+  [Kiln OS](https://github.com/djvalic/kiln-os) tag v1.2.0-rc2,
+  `buildroot/package/moonraker/`, into `oracle/src`;
+- the reference Python in `oracle/python`: CPython 3.14.5, zlib 1.3.2,
+  libjpeg 9f and Pillow 12.0.0 (zlib and JPEG only) built from their
+  source tarballs, plus tornado 6.5.5 and inotify_simple 2.0.1 for the
+  patch test; the versions and hashes are Buildroot 2026.02.3's, which
+  builds the Kiln OS image;
+- the public test G-codes in `corpus/external.txt` (HelixScreen's test
+  files and Klipper's `test/klippy/move.gcode`) into `oracle/dl/gcodes`.
+
+Needs: git, curl, a C compiler and make, python3 (with its standard bz2
+module), rustup (the toolchain in `rust-toolchain.toml`); for the MIPS
+runs also qemu-user (`qemu-mipsel-static`, or set `QEMU_MIPSEL`) and a
+Kiln OS Buildroot `output/host` (see Building). The CPython build takes a
+few minutes; the whole run needs about 1.5 GB of disk. `tools/kmenv.py` lists the
+environment variables that move the folders (`KILN_ORACLE_DIR`,
+`KILN_CORPUS_DIR`, `KILN_ORACLE_PYTHON`, `KILN_SYSROOT`).
+
+How this reference differs from the printer: it is a stock CPython built
+for the host (x86-64 here) instead of the image's MIPS build under qemu,
+without the `bz2`, `lzma`, `ssl` and `_hashlib` modules (the image has no
+`bz2` or `lzma`, which decides how a bzip2 zip member fails; `hashlib`'s
+md5 is then CPython's own, with the same results). zlib, libjpeg and
+Pillow are the image's versions, so thumbnails come out with the same
+bytes.
+
+    JOBS=4 tools/setup-oracle.sh
+    PY=oracle/python/bin/python3.14
+
+    # the corpora
+    $PY tools/gen_corpus.py                  # 208 cases in corpus/gen
+    python3 tools/oracle_3mf.py gen --big    # 52 cases in corpus/gen3mf (needs bz2)
+
+    # kiln-metadata for this machine, linked against the reference zlib
+    # and libjpeg (target/x86-ref/release/kiln-metadata)
+    tools/build-x86-ref.sh -j4
+    cargo test --release -j4
+    X=target/x86-ref/release/kiln-metadata
+
+    # metadata.py
+    $PY tools/oracle.py py-oracle corpus/out/py.json
+    $PY tools/oracle.py $X corpus/out/x86.json
+    $PY tools/compare.py corpus/out/py.json corpus/out/x86.json --quiet
+
+    # kiln_3mf.py
+    $PY tools/oracle_3mf.py run py-oracle corpus/out/3mf-py-oracle.json
+    $PY tools/oracle_3mf.py run $X corpus/out/3mf-x86.json
+    $PY tools/oracle_3mf.py compare corpus/out/3mf-py-oracle.json corpus/out/3mf-x86.json
+
+    # the Moonraker patches 0012 and 0013
+    $PY tools/test_patch.py $X
+    $PY tools/test_patch_3mf.py $X
+
+    # the AD5X build under qemu (KILN_HOST_DIR: a Kiln OS output/host)
+    export KILN_HOST_DIR=/path/to/output/host
+    tools/build-mips.sh "$KILN_HOST_DIR" -j4
+    M=target/mipsel-kiln-linux-gnu/release/kiln-metadata
+    $PY tools/oracle.py qemu:$M corpus/out/mips.json
+    $PY tools/compare.py corpus/out/py.json corpus/out/mips.json --quiet
+    $PY tools/oracle.py fallback:qemu:$M corpus/out/mips-fallback.json
+    $PY tools/compare.py corpus/out/py.json corpus/out/mips-fallback.json --quiet
+    $PY tools/oracle_3mf.py run qemu:$M corpus/out/3mf-mips.json
+    $PY tools/oracle_3mf.py compare corpus/out/3mf-py-oracle.json corpus/out/3mf-mips.json
+    $PY tools/oracle_3mf.py run fallback:qemu:$M corpus/out/3mf-mips-fallback.json
+    $PY tools/oracle_3mf.py compare corpus/out/3mf-py-oracle.json corpus/out/3mf-mips-fallback.json
+
+    # peak RSS and CPU per file
+    cc -O2 -o tools/peakrss/peakrss tools/peakrss/peakrss.c
+    $PY tools/bench.py
+
+Expected results:
+
+| Step | Last line |
+|---|---|
+| `setup-oracle.sh` | `.../python3.14: Python 3.14.5, Pillow 12.0.0, zlib 1.3.2, libjpeg 9f` |
+| `cargo test` | all `test result: ok.` |
+| metadata.py, x86-64 and MIPS | `summary: DEFER 11, EQUAL 197` |
+| metadata.py, MIPS with the fallback | `summary: DIFF 2, EQUAL 206` (`cli-help`, `cli-help-long`: the program name in the usage line) |
+| kiln_3mf.py, x86-64 and MIPS | `summary: DEFER 4, EQUAL 48` |
+| kiln_3mf.py, MIPS with the fallback | `summary: EQUAL 52` |
+| `test_patch.py`, `test_patch_3mf.py` | `ALL PASS` |
+| `bench.py` | one line per implementation; the numbers depend on the machine |
+
+`compare.py` exits 1 when a case is DIFF and prints what differs. With a
+plain `cargo build --release` (the system's zlib and libjpeg) the x86-64
+run can show PIXELS (the same pixels in other PNG bytes, e.g. with
+zlib-ng) and DIFF for JPEG thumbnails (e.g. with libjpeg-turbo); that is
+the libraries, not the port.
 
 ## Building
 
@@ -97,7 +220,8 @@ patched Moonraker's `moonraker/components/file_manager/metadata.py`).
 | `crates/kiln-py/` | a copy of the klippy port's kiln-py ([kiln-host](https://github.com/djvalic/kiln-host)): float repr, round, str.strip, repr |
 | `moonraker-patch/0012-*.patch` | file_manager: `/usr/bin/kiln-metadata` first, metadata.py after any non-zero exit |
 | `moonraker-patch/0013-*.patch` | kiln_3mf.py: `kiln-metadata 3mf` first, its own code after any non-zero exit |
-| `tools/` | `build-mips.sh`, and the generators named above |
+| `tools/` | `build-mips.sh`, `build-x86-ref.sh`; the checks: `setup-oracle.sh`, `gen_corpus.py`, `oracle.py`, `compare.py` (metadata.py), `oracle_3mf.py` (kiln_3mf.py), `test_patch.py`, `test_patch_3mf.py`, `bench.py` and `peakrss/`, `kmenv.py` (paths); the generators named above |
+| `corpus/external.txt` | the public test G-codes: URL and sha256 |
 
 ## Differences kept on purpose
 

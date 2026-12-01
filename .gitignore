@@ -1,1 +1,10 @@
 /target/
+# made by tools/setup-oracle.sh (README.md, "Checking it yourself")
+/oracle/
+# made by the check tools
+/corpus/gen/
+/corpus/gen3mf/
+/corpus/out/
+/corpus/kmd*
+/tools/peakrss/peakrss
+__pycache__/

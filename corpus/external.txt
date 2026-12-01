@@ -1,0 +1,25 @@
+# Public test G-codes read by tools/gen_corpus.py, fetched by
+# tools/setup-oracle.sh gcodes into $KILN_ORACLE_DIR/dl/gcodes/:
+# sha256 case-name URL
+# HelixScreen's test files (https://github.com/prestonbrown/helixscreen,
+# GPLv3, commit 1649a473a76c, tag v1.1.0-beta.13) and Klipper's
+# test/klippy/move.gcode (https://github.com/Klipper3d/klipper, GPLv3).
+fc204a71a120ec7e4901fad052e6fa0d29db7542fd60ad232a65e7d037b91deb helix-2022-big-ben-by-miniworld3d-abs-36m21s https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/2022-big-ben-by-miniworld3d_ABS_36m21s.gcode
+f99f651353607b43bcb241554f6cbd55afb7c6a4381597a5e98e020dffcbf05f helix-3dbenchy https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/3DBenchy.gcode
+b2aa8156e66798b8ae39671a65a545049bfd772f15b30a0184185b331797ab9e helix-benchbin-mk4-mmu3 https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/Benchbin_MK4_MMU3.gcode
+cf188b526b6c129a21a2fa4d8cbbaaa76a63c6b9aefaee1c2853648727560033 helix-calicat-calico https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/calicat_calico.gcode
+0a8091a8546466b1e3bda1c9db20eb6cd77c47c99a40991e794ab8072e2e9246 helix-ecc-0-4-stand-pla0-2-2h42m https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/ECC_0.4_stand_PLA0.2_2h42m.gcode
+72e18d64f204590a30febd024765817f2376fa87e53909d2184aed10aecba200 helix-eiffel-final-pla-2h42m https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/eiffel_final_PLA_2h42m.gcode
+fbd1c5cea1d5dc373ad22109e4984523562b31b0c41932710bc6a3ddd520d4ea helix-exclude-object-test https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/exclude_object_test.gcode
+60515a45c968c4f3f05fe2b7dfba1e506d357adc8e183df4cf71a911fdd4b6d3 helix-low-poly-vase-v1-1-flat-top https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/Low%20poly%20vase%20v1.1%20flat%20top.gcode
+ebf1e57bc68f94808fbafd4b5b66b24af9ae82a827f2398ce5a3f0f69aa5b18c helix-night-spirit-v1-2-og https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/Night%20Spirit_v1_2_og.gcode
+c53c8a2f82131fce6ff50bdb7aa6fa826cfb31124757e6dd3fcb99e0d600bdc1 helix-pause-markers-demo https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/pause_markers_demo.gcode
+9364b6109ecf14e9d34865bc71726dbeb165f20adb65f0d86ce94a420a1751a9 helix-simplecuratest https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/SimpleCuraTest.gcode
+35a17eb5f35c024f6548f5b92ff5c3896c427b5dff19a83f2aba281dce73ce2f helix-ssr-heat-sink-orca https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/ssr_heat_sink_orca.gcode
+5be0739823fa9269c5f1da7a5c838b14e8bbc5020c150610f7a2909846f91fb2 helix-stand-s https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/stand_s.gcode
+fbe648d89f4961b015053427669518369044b84d36a1c2765aeb4acfeab6f700 helix-torture-calibration-cube-new https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/Torture_Calibration_Cube_New.gcode
+6f7d79e312a21762dd1d3cd468e8fafafa3a11b22d17e2af58578a573d0f7783 helix-u1-4color-ring https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/u1_4color_ring.gcode
+5968e401ff2003f4624876be1c0403fda42a9e1421774349f14307f2d383a15a helix-vaso-voronoi-v2-abajo https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/vaso_voronoi_V2_abajo.gcode
+7b66be329010a23f54f9528dcd6d1bb575854b155983038c2a0a31a6e31e5a65 helix-weighted-baseplate-3x2 https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/Weighted%20Baseplate%203x2.gcode
+02076f64c7d4e9b437c4a1ecf5b62fb5c557a0cdfa5cae35985c72eb224db65b helix-xyz-10mm-calibration-cube https://raw.githubusercontent.com/prestonbrown/helixscreen/1649a473a76cdc37447f40b53351d6dbeceb7fab/assets/test_gcodes/xyz-10mm-calibration-cube.gcode
+48cb7529fdbba9edd5e9395c3e1742c8fcef033e50fb0ed66a5f0adf8c630d76 klipper-move https://raw.githubusercontent.com/Klipper3d/klipper/5dc74f315231121ed56695fb4f68499d9bc5b5fa/test/klippy/move.gcode
