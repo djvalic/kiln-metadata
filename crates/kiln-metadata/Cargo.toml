@@ -1,0 +1,13 @@
+[package]
+name = "kiln-metadata"
+version = "0.1.0"
+edition = "2024"
+description = "Moonraker's metadata.py (G-code metadata and thumbnail extractor) in Rust: the same command line, JSON and thumbnail files"
+license = "GPL-3.0-only"
+
+[[bin]]
+name = "kiln-metadata"
+path = "src/main.rs"
+
+[dependencies]
+kiln-py = { path = "../kiln-py" }

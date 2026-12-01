@@ -1,0 +1,25 @@
+# kiln-metadata: a Rust drop-in for Moonraker's metadata.py (G-code
+# metadata and thumbnail extractor). One workspace: kiln-py (the Python
+# value text, a copy of the klippy port's crate) and kiln-metadata.
+[workspace]
+resolver = "3"
+members = ["crates/kiln-py", "crates/kiln-metadata"]
+
+# As the klippy port ships (bleeding-edge rust/Cargo.toml): fat LTO across
+# the crates and std (-Zbuild-std), one codegen unit, no unwinding, no
+# symbols, no build paths.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+trim-paths = "all"
+
+[profile.release-dbg]
+inherits = "release"
+strip = "none"
+debug = "line-tables-only"
+
+[profile.dev]
+panic = "abort"
