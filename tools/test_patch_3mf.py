@@ -146,8 +146,8 @@ def main():
         k._extract = lambda *a: (pyruns.append("extract"), re_(*a))[1]
         k.KILN_METADATA = binary
         bad = same(run_corpus(k, tmp), want)
-        check("1 the Python code ran only for the 4 calls kiln-metadata leaves to it",
-              len(pyruns) == 4, pyruns)
+        check("1 the Python code ran only for the 7 calls kiln-metadata leaves to it",
+              len(pyruns) == 7, pyruns)
         check(f"1 with kiln-metadata: {len(want)} cases as kiln_3mf.py alone", not bad, bad)
         check("1 kiln-metadata was called", len(calls) > 50, len(calls))
         k.KILN_METADATA = "/nonexistent/kiln-metadata"

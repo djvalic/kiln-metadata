@@ -169,6 +169,14 @@ def gen(big):
     case("several-info-superscript", orca([1, 2], slice_info([], '  <plate><metadata key="index" value="²"/></plate>\n')), [plan("m.gcode.3mf")])
     case("several-info-arabic", orca([1, 2], slice_info([], '  <plate><metadata key="index" value="٢"/></plate>\n')), [plan("m.gcode.3mf")])
     case("several-info-big", orca([1, 2], slice_info([1]) + b" " * (1024 * 1024)), [plan("m.gcode.3mf")])
+    # expat refuses U+0000..U+001F other than \t \n \r, raw or as a
+    # character reference: ElementTree raises, slice_info is ignored
+    case("several-info-ctrl-raw", orca([1, 2, 3], slice_info([2], '  <x a="\x1c"/>\n')), [plan("m.gcode.3mf")])
+    case("several-info-ctrl-ref", orca([1, 2, 3], slice_info([2], '  <x a="&#x1f;"/>\n')), [plan("m.gcode.3mf")])
+    case("several-info-ctrl-text", orca([1, 2, 3], slice_info([2], '  <x>\x1d</x>\n')), [plan("m.gcode.3mf")])
+    case("several-info-space-value", orca([1, 2, 3], slice_info([2], '  <plate><metadata key="index" value="&#9;3"/></plate>\n')), [plan("m.gcode.3mf")])
+    case("single-md5-ctrl", orca([1], md5=False, extra=[("Metadata/plate_1.gcode.md5", "\x1c" + hashlib.md5(gcode(seed=1, plate=1)).hexdigest() + "\x1f\n")]),
+         [plan("a.gcode.3mf"), ex(1, "a.gcode")])
     case("plate-leading-zeros", orca([1], extra=[("Metadata/plate_007.gcode", gcode(100))]), [plan("z.gcode.3mf"), ex(7, "z_plate7.gcode")])
     case("plate-newline-name", orca([1], extra=[("Metadata/plate_2.gcode\n", b"G1\n")]), [plan("z.gcode.3mf"), ex(2, "z_plate2.gcode")])
     case("plate-unicode-digit", orca([1], extra=[("Metadata/plate_٣.gcode", b"G1\n")]), [plan("z.gcode.3mf"), ex(3, "z_plate3.gcode")])

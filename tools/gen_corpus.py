@@ -472,6 +472,34 @@ def add_edges():
         "; temperature = 210,235", "; temperature = ٢١٠, 2_35 ").replace(
         "; nozzle_temperature = 210,235\n", ""))}, "u.gcode",
          note="int() of Unicode digits, underscores and spaces")
+    # float()/int() skip ASCII's six spaces and non-ASCII spaces around a
+    # number, not U+001C..U+001F; str.strip() (regex_find_strings) takes them
+    s3d_temps = ";   temperatureSetpointTemperatures,215,60\n"
+    case("s3d-temps-ctrl-before", {"s.gcode": s3d_file().replace(
+        s3d_temps, ";   temperatureSetpointTemperatures,\x1c215,\x1d60\n")}, "s.gcode",
+         note="float('\\x1c215') raises: no first layer temps")
+    case("s3d-temps-ctrl-after", {"s.gcode": s3d_file().replace(
+        s3d_temps, ";   temperatureSetpointTemperatures,215\x1e,60\x1f\n")}, "s.gcode",
+         note="float('215\\x1e') raises: no first layer temps")
+    case("s3d-temps-ctrl-mixed", {"s.gcode": s3d_file().replace(
+        s3d_temps, ";   temperatureSetpointTemperatures,\x0b215\x0c,\x1f60\n")}, "s.gcode",
+         note="\\x0b/\\x0c taken, \\x1f not: extruder temp only")
+    case("s3d-temps-spaces", {"s.gcode": s3d_file().replace(
+        s3d_temps, ";   temperatureSetpointTemperatures,\u3000215\xa0,\x85\u200960\r\n")}, "s.gcode",
+         note="non-ASCII spaces and \\r around the number: taken")
+    case("temps-ctrl-strip", {"u.gcode": prusa_file(footer=prusa_footer().replace(
+        "; temperature = 210,235", "; temperature = \x1c210\x1d,\x1e235\x1f").replace(
+        "; referenced_tools = 0,1", "; referenced_tools = \x1f0,\x1c1").replace(
+        "; nozzle_temperature = 210,235\n", ""))}, "u.gcode",
+         note="regex_find_strings strip()s U+001C..U+001F before int()")
+    case("temps-ctrl-quoted", {"u.gcode": prusa_file(footer=prusa_footer().replace(
+        "; temperature = 210,235", '; temperature = "\x1c210\x1d";"\x1e235\x1f"').replace(
+        "; nozzle_temperature = 210,235\n", ""))}, "u.gcode",
+         note="quoted values: val[1:-1].strip() before int()")
+    case("temps-ctrl-inside", {"u.gcode": prusa_file(footer=prusa_footer().replace(
+        "; temperature = 210,235", "; temperature = 2\x1c10,235").replace(
+        "; nozzle_temperature = 210,235\n", ""))}, "u.gcode",
+         note="U+001C inside the number: int() fails, None")
     case("bad-temps", {"u.gcode": prusa_file(footer=prusa_footer().replace(
         "; temperature = 210,235", "; temperature = 210,x").replace(
         "; nozzle_temperature = 210,235\n", ""))}, "u.gcode", note="int() fails: None")

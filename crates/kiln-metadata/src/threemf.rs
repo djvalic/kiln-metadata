@@ -316,6 +316,13 @@ struct Elem {
     parent: Option<usize>,
 }
 
+/// XML 1.0's Char: expat refuses anything else, raw or as a character
+/// reference (U+0000..U+001F but \t \n \r, U+FFFE, U+FFFF; a Rust char
+/// is never a surrogate), and ElementTree raises
+fn xml_char(c: char) -> bool {
+    matches!(c, '\t' | '\n' | '\r' | '\u{20}'..='\u{fffd}' | '\u{10000}'..)
+}
+
 fn xml_unescape(s: &str) -> Option<String> {
     let mut out = String::new();
     let mut rest = s;
@@ -333,6 +340,9 @@ fn xml_unescape(s: &str) -> Option<String> {
             _ if ent.starts_with('#') => char::from_u32(ent[1..].parse().ok()?)?,
             _ => return None,
         };
+        if !xml_char(c) {
+            return None;
+        }
         out.push(c);
         rest = &rest[j + 1..];
     }
@@ -344,6 +354,11 @@ fn xml_unescape(s: &str) -> Option<String> {
 fn xml_parse(b: &[u8]) -> Option<Vec<Elem>> {
     let s = std::str::from_utf8(b).ok()?;
     let s = s.strip_prefix('\u{feff}').unwrap_or(s);
+    // ElementTree raises and _slice_info_plates gives []: left to
+    // kiln_3mf.py (the same answer, and no guess about other encodings)
+    if !s.chars().all(xml_char) {
+        return None;
+    }
     let mut elems: Vec<Elem> = Vec::new();
     let mut stack: Vec<usize> = Vec::new();
     let mut i = 0;
@@ -766,4 +781,24 @@ pub fn main(args: &[String]) -> i32 {
         return 1;
     }
     0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // expat: "not well-formed (invalid token)" / "reference to invalid
+    // character number" for these; \t \n \r and U+0085 are taken
+    #[test]
+    fn xml_chars() {
+        let doc = |v: &str| format!("<config><plate><metadata key=\"index\" value=\"{v}\"/></plate></config>");
+        for bad in ["\x1c2", "2\x1f", "\x00", "\x0b", "&#x1c;", "&#31;", "&#0;", "&#xfffe;", "\u{ffff}"] {
+            assert!(xml_parse(doc(bad).as_bytes()).is_none(), "{bad:?}");
+        }
+        assert!(xml_parse(b"<config>\x1d</config>").is_none());
+        assert!(xml_parse(b"<config><!-- \x1e --></config>").is_none());
+        for good in ["2", "\t2", "&#9;2", "&#x85;", "\u{85}", "\u{fffd}", "\u{10000}"] {
+            assert!(xml_parse(doc(good).as_bytes()).is_some(), "{good:?}");
+        }
+    }
 }
